@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya: Kegiatan Ekonomi & Mekanisme Pasar - Fase E</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* 16:9 Aspect Ratio Container */
+        #app-container {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            transform-origin: center center;
+        }
+
+        /* Generic Screen Styles */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            background-color: var(--bg-color);
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash-screen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            z-index: 100;
+        }
+
+        .splash-icon {
+            width: 300px;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+            border: 4px solid white;
+        }
+
+        .splash-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .splash-subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 50px;
+        }
+
+        .loading-container {
+            width: 400px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #10b981;
+            border-radius: 10px;
+            transition: width 0.1s ease;
+        }
+
+        .btn-start {
+            display: none;
+            padding: 15px 50px;
+            font-size: 24px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            color: #1e3a8a;
+            background-color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3);
+        }
+        
+        .btn-start:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* --- APP HEADER --- */
+        .app-header {
+            height: 80px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .app-logo {
+            height: 50px;
+            width: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .header-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--primary-dark);
+        }
+
+        .app-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        /* --- CONTENT AREA --- */
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            gap: 20px;
+            height: calc(720px - 80px);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i { color: var(--primary); }
+
+        p {
+            font-size: 18px;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* --- TEORI TAB --- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .theory-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .theory-box h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        /* --- PROSEDUR TAB --- */
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        /* --- SIMULASI TAB --- */
+        .sim-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .sim-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .control-group {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .control-group h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-demand { background: #dbeafe; color: #1e40af; }
+        .btn-demand:hover { background: #bfdbfe; }
+        .btn-demand:active { transform: scale(0.98); }
+
+        .btn-supply { background: #dcfce7; color: #166534; }
+        .btn-supply:hover { background: #bbf7d0; }
+        .btn-supply:active { transform: scale(0.98); }
+
+        .btn-reset { background: var(--danger); color: white; margin-top: auto;}
+        .btn-reset:hover { background: #dc2626; }
+        .btn-reset:active { transform: scale(0.98); }
+
+        .canvas-container {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .status-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            font-weight: bold;
+        }
+
+        .status-panel div { margin-bottom: 5px; }
+
+        /* --- LKPD TAB --- */
+        .lkpd-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .lkpd-table th, .lkpd-table td {
+            border: 1px solid #cbd5e1;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .lkpd-table th { background-color: var(--primary); color: white; }
+        .lkpd-table td { background-color: white; }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-family: 'Nunito', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn-check {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .btn-check:hover { background: #059669; }
+        .btn-check:active { transform: scale(0.98); }
+        
+        .feedback {
+            font-weight: bold;
+            font-size: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* --- PENGEMBANG TAB --- */
+        .dev-profile {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            height: 100%;
+            padding: 40px;
+        }
+
+        .dev-photo {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .dev-info h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .dev-info h3 {
+            font-size: 24px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .dev-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- SPLASH SCREEN -->
+        <div id="splash-screen" class="screen active">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6d8gi0zDLyXdFj9QG24bPt8rp9whDXM_BiFjmvvG9d_hD8rJ1bvXTmFK2pi7IXGTrqCD1oHyD3SKETVE33cCoPTLXsNobmfp5-V0ECZxH0I-Y9EYJVjsoaDf_QC72hwvLyOPTsKVcuwNJB8tmmT7bqk1z4DnsrlAe0gxwTiJzlcZB4AHfZsAIhwXp66g/s1024/thumbnail_edukasi_16x9.png" alt="Icon Aplikasi" class="splash-icon">
+            <div class="splash-title">LABORATORIUM MAYA EKONOMI</div>
+            <div class="splash-subtitle">Materi: Kegiatan Ekonomi & Mekanisme Pasar | Fase E</div>
+            
+            <div class="loading-container" id="loading-ui">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p>Memuat simulasi dan aset suara...</p>
+            </div>
+            
+            <button class="btn-start" id="btn-start" onclick="startApp()">MULAI LAB <i class="fa-solid fa-play" style="margin-left: 10px;"></i></button>
+        </div>
+
+        <!-- MAIN APP INTERFACE -->
+        <div id="main-app" class="screen">
+            <!-- App Header -->
+            <div class="app-header">
+                <div class="header-left">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6d8gi0zDLyXdFj9QG24bPt8rp9whDXM_BiFjmvvG9d_hD8rJ1bvXTmFK2pi7IXGTrqCD1oHyD3SKETVE33cCoPTLXsNobmfp5-V0ECZxH0I-Y9EYJVjsoaDf_QC72hwvLyOPTsKVcuwNJB8tmmT7bqk1z4DnsrlAe0gxwTiJzlcZB4AHfZsAIhwXp66g/s1024/thumbnail_edukasi_16x9.png" alt="App Icon" class="app-logo">
+                    <div class="header-title">Ekonomi Interaktif</div>
+                </div>
+                <div class="app-tabs">
+                    <button class="tab-btn active" onclick="switchTab('teori', this)">Teori</button>
+                    <button class="tab-btn" onclick="switchTab('prosedur', this)">Prosedur</button>
+                    <button class="tab-btn" onclick="switchTab('simulasi', this)">Simulasi</button>
+                    <button class="tab-btn" onclick="switchTab('lkpd', this)">LKPD</button>
+                    <button class="tab-btn" onclick="switchTab('pengembang', this)">Pengembang</button>
+                </div>
+            </div>
+
+            <!-- TEORI TAB -->
+            <div id="tab-teori" class="content-area">
+                <div class="card" style="flex: 1;">
+                    <h2><i class="fa-solid fa-book-open"></i> Landasan Teori</h2>
+                    <div class="grid-2">
+                        <div>
+                            <div class="theory-box">
+                                <h3>1. Kegiatan Ekonomi</h3>
+                                <p><strong>Produksi:</strong> Kegiatan menciptakan atau menambah nilai guna suatu barang/jasa.</p>
+                                <p><strong>Distribusi:</strong> Kegiatan menyalurkan barang/jasa dari produsen ke konsumen.</p>
+                                <p><strong>Konsumsi:</strong> Kegiatan menghabiskan atau mengurangi nilai guna barang/jasa untuk memenuhi kebutuhan.</p>
+                            </div>
+                            <div class="theory-box">
+                                <h3>2. Hukum Permintaan (Demand)</h3>
+                                <p>Jika harga suatu barang naik, maka jumlah barang yang diminta akan turun. Jika harga turun, jumlah barang yang diminta akan naik (ceteris paribus). Kurva miring dari kiri atas ke kanan bawah.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="theory-box">
+                                <h3>3. Hukum Penawaran (Supply)</h3>
+                                <p>Jika harga suatu barang naik, maka jumlah barang yang ditawarkan juga akan naik. Jika harga turun, jumlah barang yang ditawarkan ikut turun (ceteris paribus). Kurva miring dari kiri bawah ke kanan atas.</p>
+                            </div>
+                            <div class="theory-box">
+                                <h3>4. Harga Keseimbangan (Equilibrium)</h3>
+                                <p>Mekanisme pasar terjadi ketika kurva permintaan (D) dan penawaran (S) berpotongan. Titik potong inilah yang disebut Harga Keseimbangan (Titik E), di mana jumlah yang diminta sama dengan jumlah yang ditawarkan pada tingkat harga tertentu.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROSEDUR TAB -->
+            <div id="tab-prosedur" class="content-area" style="display: none;">
+                <div class="card" style="flex: 1;">
+                    <h2><i class="fa-solid fa-list-check"></i> Prosedur Penggunaan Simulasi</h2>
+                    <p style="margin-bottom: 25px;">Ikuti langkah-langkah berikut untuk menggunakan fitur Simulasi Mekanisme Pasar:</p>
+                    
+                    <div class="steps-container">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div>
+                                <h3 style="font-size: 20px; color: var(--primary-dark); margin-bottom: 5px;">Pahami Grafik Awal</h3>
+                                <p>Saat simulasi dibuka, Anda akan melihat Kurva Permintaan awal (D1 - biru) dan Penawaran awal (S1 - hijau) yang berpotongan di Titik Keseimbangan awal (E1).</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div>
+                                <h3 style="font-size: 20px; color: var(--primary-dark); margin-bottom: 5px;">Beri Guncangan Pasar (Shock)</h3>
+                                <p>Gunakan tombol-tombol pada panel sebelah kiri untuk mensimulasikan kejadian ekonomi (misal: "Pendapatan Masyarakat Naik" atau "Biaya Produksi Naik").</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div>
+                                <h3 style="font-size: 20px; color: var(--primary-dark); margin-bottom: 5px;">Amati Pergeseran Kurva</h3>
+                                <p>Perhatikan bagaimana kurva bergeser ke kanan atau ke kiri (D2 atau S2) dan membentuk Titik Keseimbangan Baru (E2). Panel status di sudut kanan atas akan menunjukkan perubahan Harga dan Kuantitas secara real-time.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div>
+                                <h3 style="font-size: 20px; color: var(--primary-dark); margin-bottom: 5px;">Gunakan Tombol Reset</h3>
+                                <p>Tekan tombol "Reset Simulasi" berwarna merah untuk mengembalikan pasar ke kondisi awal sebelum mencoba skenario lainnya.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULASI TAB -->
+            <div id="tab-simulasi" class="content-area" style="display: none;">
+                <div class="card sim-layout" style="flex: 1;">
+                    
+                    <!-- Controls -->
+                    <div class="sim-controls">
+                        <h2><i class="fa-solid fa-sliders"></i> Panel Kendali</h2>
+                        
+                        <div class="control-group">
+                            <h3>Faktor Permintaan (Demand)</h3>
+                            <button class="btn-action btn-demand" onclick="shiftCurve('D', 1)">
+                                <span>Pendapatan Naik</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button class="btn-action btn-demand" onclick="shiftCurve('D', -1)">
+                                <span>Selera Konsumen Turun</span> <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+
+                        <div class="control-group">
+                            <h3>Faktor Penawaran (Supply)</h3>
+                            <button class="btn-action btn-supply" onclick="shiftCurve('S', 1)">
+                                <span>Teknologi Maju</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button class="btn-action btn-supply" onclick="shiftCurve('S', -1)">
+                                <span>Biaya Produksi Naik</span> <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+
+                        <button class="btn-action btn-reset" onclick="resetSim()">
+                            <i class="fa-solid fa-rotate-right"></i> Reset Simulasi
+                        </button>
+                    </div>
+
+                    <!-- Canvas -->
+                    <div class="canvas-container">
+                        <canvas id="marketCanvas" width="750" height="550"></canvas>
+                        
+                        <div class="status-panel">
+                            <div style="color: #64748b;">Status Keseimbangan:</div>
+                            <div id="status-eq" style="font-size: 22px; color: var(--primary-dark);">E1 (Awal)</div>
+                            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #e2e8f0;">
+                            <div>Harga (P): <span id="status-p" style="color: #0f172a;">Rp 50.000</span></div>
+                            <div>Kuantitas (Q): <span id="status-q" style="color: #0f172a;">100 unit</span></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- LKPD TAB -->
+            <div id="tab-lkpd" class="content-area" style="display: none;">
+                <div class="card" style="flex: 1; overflow-y: auto;">
+                    <h2><i class="fa-solid fa-pen-to-square"></i> Lembar Kerja Peserta Didik (LKPD)</h2>
+                    <p>Setelah melakukan simulasi, analisislah kejadian-kejadian ekonomi di bawah ini dan tentukan dampaknya terhadap kurva mekanisme pasar!</p>
+                    
+                    <table class="lkpd-table">
+                        <thead>
+                            <tr>
+                                <th width="5%">No</th>
+                                <th width="35%">Kasus / Peristiwa Ekonomi</th>
+                                <th width="30%">Kurva yang Terdampak</th>
+                                <th width="30%">Arah Pergeseran</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Terjadi gagal panen gandum akibat cuaca buruk, bagaimana dampak pada pasar roti?</td>
+                                <td>
+                                    <select id="q1-kurva">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="D">Permintaan (Demand)</option>
+                                        <option value="S">Penawaran (Supply)</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select id="q1-arah">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="Kanan">Bergeser ke Kanan (Naik)</option>
+                                        <option value="Kiri">Bergeser ke Kiri (Turun)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Artis K-Pop terkenal memakai jaket merk X sehingga menjadi tren mendadak di kalangan remaja.</td>
+                                <td>
+                                    <select id="q2-kurva">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="D">Permintaan (Demand)</option>
+                                        <option value="S">Penawaran (Supply)</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select id="q2-arah">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="Kanan">Bergeser ke Kanan (Naik)</option>
+                                        <option value="Kiri">Bergeser ke Kiri (Turun)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Pemerintah memberikan subsidi mesin canggih kepada pabrik sepatu lokal.</td>
+                                <td>
+                                    <select id="q3-kurva">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="D">Permintaan (Demand)</option>
+                                        <option value="S">Penawaran (Supply)</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select id="q3-arah">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="Kanan">Bergeser ke Kanan (Naik)</option>
+                                        <option value="Kiri">Bergeser ke Kiri (Turun)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <button class="btn-check" onclick="checkLKPD()">Cek Jawaban <i class="fa-solid fa-check"></i></button>
+                    <div id="lkpd-feedback" class="feedback"></div>
+                </div>
+            </div>
+
+            <!-- PENGEMBANG TAB -->
+            <div id="tab-pengembang" class="content-area" style="display: none;">
+                <div class="card" style="flex: 1;">
+                    <div class="dev-profile">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEitQrDDn2QvvrCQ5ggfKgrR-8GdK8px8QmKnriXd1P5eZuHiXlhAW_40xj-FZufe84CT-TgxfHsbDzcGrvWMCIbQY_xYJqCWCvCAim2jaXZrpHTIZsnIg87coLlY2lILoQuQuaGUOQMI6VSUHsuGYJOVAqlbrhxWvrRQtJcw3S9Apqvd801RzydivxQU9M/s320/WhatsApp%20Image%202026-06-19%20at%2008.20.05.jpeg" alt="Foto Pengembang" class="dev-photo">
+                        <div class="dev-info">
+                            <div class="dev-badge"><i class="fa-solid fa-code"></i> Pengembang Lab Maya</div>
+                            <h1>Indrawarni, S.Pd</h1>
+                            <h3>Guru Ekonomi - Fase E</h3>
+                            
+                            <p style="background: #f8fafc; padding: 25px; border-left: 6px solid var(--secondary); border-radius: 12px; font-style: italic; color: #475569;">
+                                "Aplikasi Lab Maya Mekanisme Pasar ini didesain secara khusus untuk membantu peserta didik memvisualisasikan bagaimana kejadian abstrak di dunia nyata memengaruhi pergerakan kurva permintaan dan penawaran. Pembelajaran Ekonomi menjadi lebih interaktif, bermakna, dan menyenangkan."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AUDIO SYSTEM (WEB AUDIO API) -->
+    <script>
+        // Scaling to fit screen strictly without scrolling
+        function resizeApp() {
+            const container = document.getElementById('app-container');
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            const scaleX = windowWidth / 1280;
+            const scaleY = windowHeight / 720;
+            const scale = Math.min(scaleX, scaleY);
+            
+            container.style.transform = `scale(${scale})`;
+        }
+        window.addEventListener('resize', resizeApp);
+        resizeApp();
+
+        // Audio System Generator (No external files needed)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(1000, now + 0.05);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.setValueAtTime(600, now + 0.1);
+                osc.frequency.setValueAtTime(800, now + 0.2);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(150, now + 0.2);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } else if (type === 'shift') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(500, now + 0.3);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        // Add sound to all buttons
+        document.addEventListener('click', (e) => {
+            if(e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+                if(!e.target.closest('.btn-check') && !e.target.closest('.btn-action')) {
+                    playSound('click');
+                }
+            }
+        });
+
+        // Application Logic
+        let progress = 0;
+        const progressFill = document.getElementById('progress-fill');
+        const btnStart = document.getElementById('btn-start');
+        const loadingUi = document.getElementById('loading-ui');
+
+        // Loading simulation
+        const loadInterval = setInterval(() => {
+            progress += 5;
+            progressFill.style.width = progress + '%';
+            if(progress >= 100) {
+                clearInterval(loadInterval);
+                setTimeout(() => {
+                    loadingUi.style.display = 'none';
+                    btnStart.style.display = 'block';
+                    initAudio(); // Prompt user interaction for audio context
+                }, 400);
+            }
+        }, 100);
+
+        function startApp() {
+            playSound('success');
+            document.getElementById('splash-screen').classList.remove('active');
+            document.getElementById('main-app').classList.add('active');
+            drawGraph(); // Draw initial canvas
+        }
+
+        function switchTab(tabId, btnElement) {
+            // Hide all tabs
+            const contents = document.querySelectorAll('.content-area');
+            contents.forEach(content => content.style.display = 'none');
+            
+            // Remove active from all buttons
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById('tab-' + tabId).style.display = 'flex';
+            btnElement.classList.add('active');
+        }
+
+        // --- SIMULATION LOGIC (CANVAS) ---
+        const canvas = document.getElementById('marketCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let dShiftVal = 0; // Negative = left, Positive = right
+        let sShiftVal = 0; // Negative = left, Positive = right
+        
+        const padding = 60;
+        const width = canvas.width - padding * 2;
+        const height = canvas.height - padding * 2;
+        const originX = padding;
+        const originY = canvas.height - padding;
+
+        function drawGraph() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Axes
+            ctx.beginPath();
+            ctx.moveTo(originX, padding / 2);
+            ctx.lineTo(originX, originY);
+            ctx.lineTo(canvas.width - padding / 2, originY);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Axis Labels
+            ctx.font = 'bold 18px Nunito';
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('Harga (P)', originX - 40, padding / 2 - 10);
+            ctx.fillText('Kuantitas (Q)', canvas.width - padding - 20, originY + 40);
+            ctx.fillText('0', originX - 20, originY + 20);
+
+            // Base Curves Equations (y = mx + c)
+            // Space: 0 to width (X: Q), 0 to height (Y: P, inverted visually)
+            // Original D: Starts Top-Left, ends Bottom-Right
+            // Original S: Starts Bottom-Left, ends Top-Right
+            
+            const startD = { x: originX + 50, y: padding + 50 };
+            const endD = { x: originX + width - 50, y: originY - 50 };
+            
+            const startS = { x: originX + 50, y: originY - 50 };
+            const endS = { x: originX + width - 50, y: padding + 50 };
+
+            // Draw Original Curves (faded if shifted)
+            const isShifted = dShiftVal !== 0 || sShiftVal !== 0;
+            
+            drawCurve(startD, endD, '#93c5fd', isShifted ? 2 : 4, isShifted ? [] : [], 'D1');
+            drawCurve(startS, endS, '#86efac', isShifted ? 2 : 4, isShifted ? [] : [], 'S1');
+
+            // Calculate Shifts (Physical pixels)
+            const dShiftPx = dShiftVal * 80;
+            const sShiftPx = sShiftVal * 80;
+
+            const newStartD = { x: startD.x + dShiftPx, y: startD.y };
+            const newEndD = { x: endD.x + dShiftPx, y: endD.y };
+
+            const newStartS = { x: startS.x + sShiftPx, y: startS.y };
+            const newEndS = { x: endS.x + sShiftPx, y: endS.y };
+
+            // Draw Shifted Curves if any
+            if (dShiftVal !== 0) {
+                drawCurve(newStartD, newEndD, '#1d4ed8', 4, [], 'D2');
+            }
+            if (sShiftVal !== 0) {
+                drawCurve(newStartS, newEndS, '#15803d', 4, [], 'S2');
+            }
+
+            // Calculate Intersection (Math magic)
+            const eq1 = getIntersection(startD, endD, startS, endS);
+            const currentEq = getIntersection(
+                dShiftVal !== 0 ? newStartD : startD, 
+                dShiftVal !== 0 ? newEndD : endD,
+                sShiftVal !== 0 ? newStartS : startS,
+                sShiftVal !== 0 ? newEndS : endS
+            );
+
+            // Draw Initial Equilibrium (Faded)
+            if(isShifted) {
+                drawPoint(eq1.x, eq1.y, '#94a3b8', 'E1');
+            }
+
+            // Draw Current Equilibrium (Active)
+            drawPoint(currentEq.x, currentEq.y, '#ef4444', isShifted ? 'E2' : 'E1');
+            
+            // Draw Dashed Lines to Axes for current Eq
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(currentEq.x, currentEq.y);
+            ctx.lineTo(currentEq.x, originY); // To Q axis
+            ctx.moveTo(currentEq.x, currentEq.y);
+            ctx.lineTo(originX, currentEq.y); // To P axis
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            updateStatus(dShiftVal, sShiftVal);
+        }
+
+        function drawCurve(start, end, color, width, dash, label) {
+            ctx.beginPath();
+            ctx.setLineDash(dash);
+            ctx.moveTo(start.x, start.y);
+            ctx.lineTo(end.x, end.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Label
+            ctx.fillStyle = color;
+            ctx.font = 'bold 18px Nunito';
+            ctx.fillText(label, end.x + 5, end.y + 5);
+        }
+
+        function drawPoint(x, y, color, label) {
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            
+            ctx.fillStyle = color;
+            ctx.font = 'bold 18px Nunito';
+            ctx.fillText(label, x + 10, y - 10);
+        }
+
+        function getIntersection(p1, p2, p3, p4) {
+            const denominator = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+            if (denominator === 0) return null; // Parallel
+            const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / denominator;
+            return {
+                x: p1.x + t * (p2.x - p1.x),
+                y: p1.y + t * (p2.y - p1.y)
+            };
+        }
+
+        function shiftCurve(type, direction) {
+            playSound('shift');
+            if(type === 'D') {
+                dShiftVal = Math.max(-2, Math.min(2, dShiftVal + direction)); // Limit shifts
+            } else {
+                sShiftVal = Math.max(-2, Math.min(2, sShiftVal + direction));
+            }
+            drawGraph();
+        }
+
+        function resetSim() {
+            playSound('error');
+            dShiftVal = 0;
+            sShiftVal = 0;
+            drawGraph();
+        }
+
+        function updateStatus(dShift, sShift) {
+            const eqStatus = document.getElementById('status-eq');
+            const pStatus = document.getElementById('status-p');
+            const qStatus = document.getElementById('status-q');
+
+            let baseP = 50000;
+            let baseQ = 100;
+            
+            // Math model approximation for display
+            // D Shift Right -> P up, Q up
+            // S Shift Right -> P down, Q up
+            let newP = baseP + (dShift * 15000) - (sShift * 15000);
+            let newQ = baseQ + (dShift * 20) + (sShift * 20);
+
+            if(dShift === 0 && sShift === 0) {
+                eqStatus.innerText = 'E1 (Seimbang)';
+                eqStatus.style.color = 'var(--primary-dark)';
+            } else {
+                eqStatus.innerText = 'E2 (Ekuilibrium Baru)';
+                eqStatus.style.color = 'var(--danger)';
+            }
+
+            pStatus.innerText = `Rp ${newP.toLocaleString('id-ID')}`;
+            qStatus.innerText = `${newQ} unit`;
+            
+            // Color indicators
+            pStatus.style.color = newP > baseP ? 'green' : (newP < baseP ? 'red' : 'black');
+            qStatus.style.color = newQ > baseQ ? 'green' : (newQ < baseQ ? 'red' : 'black');
+        }
+
+        // --- LKPD LOGIC ---
+        function checkLKPD() {
+            const ans1K = document.getElementById('q1-kurva').value;
+            const ans1A = document.getElementById('q1-arah').value;
+            
+            const ans2K = document.getElementById('q2-kurva').value;
+            const ans2A = document.getElementById('q2-arah').value;
+            
+            const ans3K = document.getElementById('q3-kurva').value;
+            const ans3A = document.getElementById('q3-arah').value;
+
+            const feedback = document.getElementById('lkpd-feedback');
+            
+            if(!ans1K || !ans1A || !ans2K || !ans2A || !ans3K || !ans3A) {
+                playSound('error');
+                feedback.innerText = "Harap lengkapi semua jawaban terlebih dahulu!";
+                feedback.style.color = "var(--danger)";
+                feedback.style.display = "block";
+                return;
+            }
+
+            let score = 0;
+            if(ans1K === 'S' && ans1A === 'Kiri') score++; // Gagal panen -> Penawaran turun (Kiri)
+            if(ans2K === 'D' && ans2A === 'Kanan') score++; // Tren -> Permintaan naik (Kanan)
+            if(ans3K === 'S' && ans3A === 'Kanan') score++; // Subsidi mesin -> Penawaran naik (Kanan)
+
+            if(score === 3) {
+                playSound('success');
+                feedback.innerHTML = "<i class='fa-solid fa-star'></i> Luar Biasa! Semua analisa Anda benar 100%.";
+                feedback.style.color = "var(--secondary)";
+            } else {
+                playSound('error');
+                feedback.innerHTML = `Jawaban benar: ${score} dari 3. Coba analisa kembali hukum permintaan dan penawaran!`;
+                feedback.style.color = "var(--accent)";
+            }
+            feedback.style.display = "block";
+        }
+    </script>
+</body>
+</html>
